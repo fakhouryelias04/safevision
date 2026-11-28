@@ -1,20 +1,21 @@
-# MERGED dataset config — one model, all classes combined.
+# MERGED dataset config — one model, all classes combined, three source datasets.
 #
-# Class id layout (fixed, do not reorder — scripts/merge_datasets.py writes labels
-# to match this exact order):
-#   0 Fire            (from fire_smoke dataset)
-#   1 Smoke           (from fire_smoke dataset)
-#   2 Hardhat         (from ppe dataset)
-#   3 Mask            (from ppe dataset)
-#   4 NO-Hardhat      (from ppe dataset)
-#   5 NO-Mask         (from ppe dataset)
-#   6 NO-Safety Vest  (from ppe dataset)
-#   7 Person          (from ppe dataset)
-#   8 Safety Cone     (from ppe dataset)
-#   9 Safety Vest     (from ppe dataset)
+# Class id layout (fixed, do not reorder — scripts/merge_datasets.py remaps every
+# source dataset's own class ids to match this exact order, by name, at run time):
+#   0  Fire            (from fire_smoke dataset)
+#   1  Smoke           (from fire_smoke dataset AND cigarette dataset, merged into one class)
+#   2  Hardhat         (from ppe dataset)
+#   3  Mask            (from ppe dataset)
+#   4  NO-Hardhat      (from ppe dataset)
+#   5  NO-Mask         (from ppe dataset)
+#   6  NO-Safety Vest  (from ppe dataset)
+#   7  Person          (from ppe dataset AND cigarette dataset, merged into one class)
+#   8  Safety Cone     (from ppe dataset)
+#   9  Safety Vest     (from ppe dataset)
+#   10 Cigarette       (from cigarette dataset)
+#   11 E-Cigarette     (from cigarette dataset)
 #
-# 'machinery' and 'vehicle' from the original PPE dataset are dropped (out of scope),
-# same as in the separate-models approach.
+# 'machinery' and 'vehicle' from the original PPE dataset are dropped (out of scope).
 #
 # This file is generated to point at the OUTPUT of scripts/merge_datasets.py —
 # run that script first to actually create datasets/merged/.
@@ -24,6 +25,7 @@ train: train/images
 val: valid/images
 test: test/images
 
-nc: 10
+nc: 12
 names: ['Fire', 'Smoke', 'Hardhat', 'Mask', 'NO-Hardhat', 'NO-Mask',
-        'NO-Safety Vest', 'Person', 'Safety Cone', 'Safety Vest']
+        'NO-Safety Vest', 'Person', 'Safety Cone', 'Safety Vest',
+        'Cigarette', 'E-Cigarette']

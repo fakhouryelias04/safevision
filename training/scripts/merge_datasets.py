@@ -1,74 +1,136 @@
 """
-Merges the fire/smoke dataset and the PPE dataset into ONE combined dataset with a
-single unified class list, matching configs/merged_data.yaml:
+Merges N source datasets (fire/smoke, PPE, cigarette/smoking) into ONE combined
+dataset with a single unified class list, matching configs/merged_data.yaml:
 
-    0 Fire, 1 Smoke, 2 Hardhat, 3 Mask, 4 NO-Hardhat, 5 NO-Mask,
-    6 NO-Safety Vest, 7 Person, 8 Safety Cone, 9 Safety Vest
+    0 Fire             (from fire_smoke dataset)
+    1 Smoke            (from fire_smoke dataset AND cigarette dataset — both feed
+                         the same class, so the model learns large ambient smoke
+                         AND small handheld/cigarette smoke as the same concept)
+    2 Hardhat          (from ppe dataset)
+    3 Mask             (from ppe dataset)
+    4 NO-Hardhat       (from ppe dataset)
+    5 NO-Mask          (from ppe dataset)
+    6 NO-Safety Vest   (from ppe dataset)
+    7 Person           (from ppe dataset AND cigarette dataset — same class)
+    8 Safety Cone      (from ppe dataset)
+    9 Safety Vest      (from ppe dataset)
+    10 Cigarette       (from cigarette dataset)
+    11 E-Cigarette     (from cigarette dataset)
 
-'machinery' and 'vehicle' from the PPE dataset are dropped (out of scope), matching
-the separate-models approach.
+'machinery' and 'vehicle' from the PPE dataset are dropped (out of scope).
 
-Fire/smoke label ids (0=Fire, 1=Smoke) already match the merged layout, so those
-labels are copied as-is. PPE label ids are remapped: +2 to every id except
-machinery(8) and vehicle(9), which are dropped entirely.
+IMPORTANT — how remapping works: this script does NOT hardcode each source
+dataset's original class-id order, because that varies between Roboflow
+exports and is easy to get wrong silently. Instead, for every source it reads
+that source's own data.yaml (written by Roboflow/HF when you download the
+dataset) to get the authoritative `names` list, and remaps purely by NAME
+against MERGED_CLASSES below. A source class whose name isn't in
+MERGED_CLASSES (e.g. machinery, vehicle) is dropped, with a printed warning
+the first time it's seen, so nothing is silently misrouted.
 
-Filenames are prefixed ('fs_' / 'ppe_') to avoid collisions between the two source
-datasets when copied into the same folder.
+If your downloaded dataset's names differ in spelling/casing from what's
+expected (e.g. "no-hardhat" vs "NO-Hardhat"), either rename them in that
+source's data.yaml, or add an alias in NAME_ALIASES below — don't just
+assume it'll match.
 
-WHY THIS MATTERS FOR YOUR RESULTS: the fire/smoke dataset has ~3.5x more images
-than the PPE dataset. Left as-is, a model trained on the raw merge will lean toward
-fire/smoke performance and under-serve the PPE classes. Use --oversample-ppe to
-duplicate PPE images (with their labels) N times to roughly balance the class
-distribution — a simple, standard workaround since Ultralytics' train() doesn't
-expose a native per-source sampling weight.
+Filenames are prefixed per source ('fs_' / 'ppe_' / 'cig_') to avoid
+collisions between source datasets when copied into the same output folder.
+
+WHY OVERSAMPLING MATTERS FOR YOUR RESULTS: the three source datasets are very
+different sizes (fire/smoke ~41k images, PPE a few thousand, cigarette
+typically a few hundred to a couple thousand). Left as-is, a raw merge will
+lean toward whichever source has the most images and under-serve the rest.
+Use --oversample-ppe and --oversample-cigarette to duplicate those sources'
+images (with their labels) N times each to roughly balance the class
+distribution — check the result with class_distribution.py afterward and
+adjust.
 
 Usage:
     python merge_datasets.py \
         --fire-smoke ../datasets/fire_smoke \
         --ppe ../datasets/ppe \
+        --cigarette ../datasets/cigarette \
         --output ../datasets/merged \
-        --oversample-ppe 3
+        --oversample-ppe 3 \
+        --oversample-cigarette 5
 
-Run scripts/trim_ppe_classes.py is NOT required before this script — this script
-does its own remapping and dropping of machinery/vehicle directly, independent of
-whether you've already trimmed a separate copy of the PPE dataset for the
-separate-models approach.
+The --cigarette argument is optional — omit it (and --oversample-cigarette)
+to merge just fire/smoke + PPE as before, e.g. while the cigarette dataset
+is still downloading.
 """
 
 import argparse
 import shutil
+import warnings
 from pathlib import Path
+
+import yaml
 
 SPLITS = ["train", "valid", "test"]
 
-# PPE original id -> merged id. 8 (machinery) and 9 (vehicle) are dropped (mapped to None).
-PPE_ID_REMAP = {0: 2, 1: 3, 2: 4, 3: 5, 4: 6, 5: 7, 6: 8, 7: 9, 8: None, 9: None}
+# Fixed, authoritative output class order — must match configs/merged_data.yaml exactly.
+MERGED_CLASSES = [
+    "Fire", "Smoke", "Hardhat", "Mask", "NO-Hardhat", "NO-Mask",
+    "NO-Safety Vest", "Person", "Safety Cone", "Safety Vest",
+    "Cigarette", "E-Cigarette",
+]
+MERGED_ID = {name: i for i, name in enumerate(MERGED_CLASSES)}
+
+# Add entries here if a source dataset spells a class differently than above,
+# e.g. "no-hardhat": "NO-Hardhat". Keys are matched case-sensitively as read
+# from the source's data.yaml.
+NAME_ALIASES = {
+    "NO-SafetyVest": "NO-Safety Vest",
+    "SafetyVest": "Safety Vest",
+    "SafetyCone": "Safety Cone",
+    "E-cigarette": "E-Cigarette",
+    "e-cigarette": "E-Cigarette",
+    "ECigarette": "E-Cigarette",
+    "vape": "E-Cigarette",
+    "Vape": "E-Cigarette",
+}
 
 
-def copy_fire_smoke(src_split_dir: Path, dst_images: Path, dst_labels: Path) -> int:
-    """Fire/smoke ids already match the merged layout (0=Fire, 1=Smoke) — copy as-is."""
-    images_dir = src_split_dir / "images"
-    labels_dir = src_split_dir / "labels"
-    if not images_dir.exists():
-        return 0
+def load_source_names(source_root: Path) -> list:
+    """Reads the source dataset's own data.yaml to get its authoritative class order."""
+    data_yaml = source_root / "data.yaml"
+    if not data_yaml.exists():
+        raise FileNotFoundError(
+            f"No data.yaml found in {source_root} — this script reads the source "
+            f"dataset's own data.yaml to know its class order. Re-download if missing."
+        )
+    with open(data_yaml) as f:
+        data = yaml.safe_load(f)
+    names = data.get("names")
+    if isinstance(names, dict):  # some exports use {0: 'Fire', 1: 'Smoke', ...}
+        names = [names[i] for i in sorted(names)]
+    if not names:
+        raise ValueError(f"{data_yaml} has no usable 'names' list.")
+    return names
 
-    count = 0
-    for img_path in images_dir.glob("*.*"):
-        new_name = f"fs_{img_path.name}"
-        shutil.copy2(img_path, dst_images / new_name)
 
-        label_path = labels_dir / (img_path.stem + ".txt")
-        new_label_path = dst_labels / (Path(new_name).stem + ".txt")
-        if label_path.exists():
-            shutil.copy2(label_path, new_label_path)
+def build_remap(source_names: list, tag: str) -> dict:
+    """Maps this source's original class id -> merged class id, or None to drop."""
+    remap = {}
+    warned = set()
+    for orig_id, raw_name in enumerate(source_names):
+        name = NAME_ALIASES.get(raw_name, raw_name)
+        merged_id = MERGED_ID.get(name)
+        if merged_id is None:
+            if raw_name not in warned:
+                warnings.warn(
+                    f"[{tag}] source class '{raw_name}' (id {orig_id}) is not in "
+                    f"MERGED_CLASSES and will be DROPPED from every label. If this "
+                    f"is unexpected, add it to NAME_ALIASES or MERGED_CLASSES."
+                )
+                warned.add(raw_name)
+            remap[orig_id] = None
         else:
-            new_label_path.write_text("")  # negative example, no objects
-        count += 1
-    return count
+            remap[orig_id] = merged_id
+    return remap
 
 
-def remap_ppe_label(label_path: Path) -> str:
-    """Returns the remapped label content, dropping machinery/vehicle lines."""
+def remap_label(label_path: Path, remap: dict) -> str:
     if not label_path.exists():
         return ""
     out_lines = []
@@ -78,14 +140,15 @@ def remap_ppe_label(label_path: Path) -> str:
             continue
         parts = stripped.split()
         orig_id = int(parts[0])
-        new_id = PPE_ID_REMAP.get(orig_id)
+        new_id = remap.get(orig_id)
         if new_id is None:
-            continue  # machinery or vehicle — dropped
+            continue  # out-of-scope class for this project — dropped
         out_lines.append(" ".join([str(new_id)] + parts[1:]))
     return "\n".join(out_lines) + ("\n" if out_lines else "")
 
 
-def copy_ppe(src_split_dir: Path, dst_images: Path, dst_labels: Path, repeat: int) -> int:
+def copy_source(src_split_dir: Path, dst_images: Path, dst_labels: Path,
+                 remap: dict, tag: str, repeat: int) -> int:
     images_dir = src_split_dir / "images"
     labels_dir = src_split_dir / "labels"
     if not images_dir.exists():
@@ -94,11 +157,11 @@ def copy_ppe(src_split_dir: Path, dst_images: Path, dst_labels: Path, repeat: in
     count = 0
     for img_path in images_dir.glob("*.*"):
         label_path = labels_dir / (img_path.stem + ".txt")
-        remapped_content = remap_ppe_label(label_path)
+        remapped_content = remap_label(label_path, remap)
 
         for rep in range(repeat):
             suffix = f"_dup{rep}" if rep > 0 else ""
-            new_name = f"ppe_{img_path.stem}{suffix}{img_path.suffix}"
+            new_name = f"{tag}_{img_path.stem}{suffix}{img_path.suffix}"
             shutil.copy2(img_path, dst_images / new_name)
 
             new_label_path = dst_labels / (Path(new_name).stem + ".txt")
@@ -108,22 +171,35 @@ def copy_ppe(src_split_dir: Path, dst_images: Path, dst_labels: Path, repeat: in
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Merge fire/smoke + PPE datasets into one")
+    parser = argparse.ArgumentParser(description="Merge fire/smoke + PPE + cigarette datasets into one")
     parser.add_argument("--fire-smoke", type=str, required=True,
-                         help="Path to the fire/smoke dataset root (contains train/valid/test)")
+                         help="Path to the fire/smoke dataset root (contains train/valid/test + data.yaml)")
     parser.add_argument("--ppe", type=str, required=True,
-                         help="Path to the PPE dataset root (contains train/valid/test)")
+                         help="Path to the PPE dataset root (contains train/valid/test + data.yaml)")
+    parser.add_argument("--cigarette", type=str, default=None,
+                         help="Path to the cigarette/smoking dataset root (optional — "
+                              "contains train/valid/test + data.yaml)")
     parser.add_argument("--output", type=str, required=True,
                          help="Path to write the merged dataset to")
     parser.add_argument("--oversample-ppe", type=int, default=1,
-                         help="Duplicate PPE images this many times to reduce class "
-                              "imbalance vs. the larger fire/smoke set. Only applied "
-                              "to the train split — never duplicate valid/test data.")
+                         help="Duplicate PPE images this many times (train split only).")
+    parser.add_argument("--oversample-cigarette", type=int, default=1,
+                         help="Duplicate cigarette images this many times (train split only).")
     args = parser.parse_args()
 
-    fire_smoke_root = Path(args.fire_smoke)
-    ppe_root = Path(args.ppe)
+    sources = [("fs", Path(args.fire_smoke), 1)]
+    sources.append(("ppe", Path(args.ppe), args.oversample_ppe))
+    if args.cigarette:
+        sources.append(("cig", Path(args.cigarette), args.oversample_cigarette))
+
     output_root = Path(args.output)
+
+    # Build each source's remap once up front (reads each data.yaml once).
+    remaps = {}
+    for tag, root, _ in sources:
+        names = load_source_names(root)
+        remaps[tag] = build_remap(names, tag)
+        print(f"[{tag}] source classes: {names}")
 
     for split in SPLITS:
         dst_images = output_root / split / "images"
@@ -131,13 +207,14 @@ def main():
         dst_images.mkdir(parents=True, exist_ok=True)
         dst_labels.mkdir(parents=True, exist_ok=True)
 
-        repeat = args.oversample_ppe if split == "train" else 1
+        counts = {}
+        for tag, root, oversample in sources:
+            repeat = oversample if split == "train" else 1
+            counts[tag] = copy_source(root / split, dst_images, dst_labels,
+                                       remaps[tag], tag, repeat=repeat)
 
-        fs_count = copy_fire_smoke(fire_smoke_root / split, dst_images, dst_labels)
-        ppe_count = copy_ppe(ppe_root / split, dst_images, dst_labels, repeat=repeat)
-
-        print(f"{split}: {fs_count} fire/smoke images + {ppe_count} PPE images "
-              f"(oversample x{repeat}) = {fs_count + ppe_count} total")
+        summary = ", ".join(f"{counts[t]} {t}" for t, _, _ in sources)
+        print(f"{split}: {summary} = {sum(counts.values())} total")
 
     print(f"\nMerged dataset written to: {output_root}")
     print("Next: python class_distribution.py ../datasets/merged  "

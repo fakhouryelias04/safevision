@@ -20,7 +20,8 @@ import cv2
 COLORS = [
     (0, 0, 255), (0, 255, 0), (255, 0, 0), (0, 255, 255),
     (255, 0, 255), (255, 255, 0), (128, 0, 255), (255, 128, 0),
-]
+    (0, 128, 255), (128, 255, 0), (255, 0, 128), (0, 255, 128),
+]  # 12 distinct colors, enough for the full 12-class merged scheme
 
 
 def draw_boxes(image_path: Path, label_path: Path, out_path: Path):

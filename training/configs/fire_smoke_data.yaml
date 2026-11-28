@@ -1,11 +1,24 @@
 # Fire & Smoke detection dataset config
-# Source: https://universe.roboflow.com/fire-and-smoke-detection-yolo/fire-and-smoke-detection-o4uhv
-# License: CC BY 4.0 — cite this source in your report/repo.
+# Source: https://huggingface.co/datasets/jojomoi-meme/fog_fire_detection
+# ~40,900 images (29,656 train / 7,881 val / 3,363 test), 2 classes, YOLO-format.
+# Chosen over the smaller, mostly-undocumented Roboflow community fire/smoke
+# datasets for scale and generalization. License on the HF page is listed
+# inconsistently (metadata says CC BY 4.0, the page body says MIT) — cite it
+# as CC BY 4.0 to be safe, and re-check the page before publishing results.
 #
-# Expected folder layout after downloading (see README.md for the download step):
+# Download (no Roboflow API key needed — this is a plain HF dataset repo):
+#   pip install huggingface_hub
+#   huggingface-cli download jojomoi-meme/fog_fire_detection --repo-type dataset \
+#       --local-dir ../datasets/fire_smoke
+#
+# The repo's own data.yaml may or may not be included / correctly pathed —
+# after downloading, confirm the folder actually looks like:
 #   datasets/fire_smoke/train/images, train/labels
-#   datasets/fire_smoke/valid/images, valid/labels
+#   datasets/fire_smoke/valid/images, valid/labels   (may be named 'val/' — rename to 'valid/' if so)
 #   datasets/fire_smoke/test/images,  test/labels
+#   datasets/fire_smoke/data.yaml     (must list names: [Fire, Smoke] — merge_datasets.py reads this)
+# If data.yaml is missing or wrong, write one yourself matching this file's
+# path/train/val/test/nc/names fields before running merge_datasets.py.
 
 path: ../datasets/fire_smoke
 train: train/images

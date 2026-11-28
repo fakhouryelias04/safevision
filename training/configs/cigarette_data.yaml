@@ -1,0 +1,40 @@
+# Cigarette / smoking detection dataset config
+# Source: https://universe.roboflow.com/firstproject-cim81/cigarette_detection-pdmeh
+# License: MIT.
+#
+# Why this dataset exists separately in the plan: the project description calls
+# for detecting "smoke (including cigarette smoke)" specifically, but the main
+# fire/smoke dataset (fire_smoke_data.yaml) only contains large ambient
+# fire-scene smoke (big plumes, building fires). A model trained only on that
+# is unlikely to recognize a small, wispy, handheld cigarette's smoke as
+# "Smoke" at all — different scale, context, and visual texture. This dataset
+# fills that gap.
+#
+# How it's used in the merge (see scripts/merge_datasets.py):
+#   - Its 'Smoke' and 'Person' classes are folded into the SAME merged classes
+#     already used by the fire/smoke and PPE datasets (ids 1 and 7) — so the
+#     single "Smoke" class learns both big ambient smoke AND small handheld
+#     smoke as one concept, and "Person" stays one class across all sources.
+#   - Its 'Cigarette' and 'E-Cigarette' classes become new merged classes
+#     (ids 10, 11), so the system can also flag the smoking act itself, not
+#     just the smoke it produces.
+#
+# Expected folder layout after downloading (see README.md for the download step):
+#   datasets/cigarette/train/images, train/labels
+#   datasets/cigarette/valid/images, valid/labels
+#   datasets/cigarette/test/images,  test/labels
+#   datasets/cigarette/data.yaml      (merge_datasets.py reads this for the exact class order —
+#                                       do NOT assume the order below matches the download;
+#                                       always let the script read it from the real file)
+#
+# This file's own 'names' list below is for reference / standalone verification only
+# (verify_labels.py, standalone exploration) — it is NOT what merge_datasets.py uses
+# for remapping; that script reads the downloaded data.yaml directly.
+
+path: ../datasets/cigarette
+train: train/images
+val: valid/images
+test: test/images
+
+nc: 4
+names: ['Cigarette', 'E-Cigarette', 'Person', 'Smoke']

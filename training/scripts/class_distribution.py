@@ -11,7 +11,8 @@ from pathlib import Path
 from collections import Counter
 
 CLASS_NAMES = ['Fire', 'Smoke', 'Hardhat', 'Mask', 'NO-Hardhat', 'NO-Mask',
-               'NO-Safety Vest', 'Person', 'Safety Cone', 'Safety Vest']
+               'NO-Safety Vest', 'Person', 'Safety Cone', 'Safety Vest',
+               'Cigarette', 'E-Cigarette']
 SPLITS = ["train", "valid", "test"]
 
 
