@@ -1,0 +1,21 @@
+# PPE detection dataset config — TRIMMED version
+# Source: https://universe.roboflow.com/roboflow-universe-projects/construction-site-safety
+# (as packaged by https://github.com/VoxDroid/Construction-Site-Safety-PPE-Detection)
+# License: CC BY 4.0 — cite this source in your report/repo.
+#
+# Original dataset has 10 classes including 'machinery' and 'vehicle', which are out of
+# scope for this project. Run scripts/trim_ppe_classes.py FIRST to strip those two classes
+# out of every label file before training — this file already reflects the trimmed 8-class set.
+#
+# Expected folder layout after downloading + trimming (see README.md):
+#   datasets/ppe/train/images, train/labels
+#   datasets/ppe/valid/images, valid/labels
+#   datasets/ppe/test/images,  test/labels
+
+path: ../datasets/ppe
+train: train/images
+val: valid/images
+test: test/images
+
+nc: 8
+names: ['Hardhat', 'Mask', 'NO-Hardhat', 'NO-Mask', 'NO-Safety Vest', 'Person', 'Safety Cone', 'Safety Vest']

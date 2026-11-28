@@ -1,0 +1,29 @@
+# MERGED dataset config — one model, all classes combined.
+#
+# Class id layout (fixed, do not reorder — scripts/merge_datasets.py writes labels
+# to match this exact order):
+#   0 Fire            (from fire_smoke dataset)
+#   1 Smoke           (from fire_smoke dataset)
+#   2 Hardhat         (from ppe dataset)
+#   3 Mask            (from ppe dataset)
+#   4 NO-Hardhat      (from ppe dataset)
+#   5 NO-Mask         (from ppe dataset)
+#   6 NO-Safety Vest  (from ppe dataset)
+#   7 Person          (from ppe dataset)
+#   8 Safety Cone     (from ppe dataset)
+#   9 Safety Vest     (from ppe dataset)
+#
+# 'machinery' and 'vehicle' from the original PPE dataset are dropped (out of scope),
+# same as in the separate-models approach.
+#
+# This file is generated to point at the OUTPUT of scripts/merge_datasets.py —
+# run that script first to actually create datasets/merged/.
+
+path: ../datasets/merged
+train: train/images
+val: valid/images
+test: test/images
+
+nc: 10
+names: ['Fire', 'Smoke', 'Hardhat', 'Mask', 'NO-Hardhat', 'NO-Mask',
+        'NO-Safety Vest', 'Person', 'Safety Cone', 'Safety Vest']

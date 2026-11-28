@@ -1,0 +1,35 @@
+mqtt:
+  enabled: false
+
+detectors:
+  onnx:
+    type: onnx
+
+model:
+  # Swap this out for the trained fire/smoke/PPE model (training/ directory) once ready.
+  # Currently points at a generic COCO model used to validate the GPU pipeline.
+  path: /config/model_cache/yolov9t.onnx
+  model_type: yolo-generic
+  input_tensor: nchw
+  input_pixel_format: bgr
+  input_dtype: float
+  width: 320
+  height: 320
+  labelmap_path: /labelmap/coco-80.txt
+
+cameras:
+  tapo_cam:
+    ffmpeg:
+      inputs:
+        - path: rtsp://Safevision:safevision123@10.42.0.191:554/stream1
+          roles:
+            - detect
+            - record
+    detect:
+      width: 1920
+      height: 1080
+      fps: 5
+    record:
+      enabled: true
+      retain:
+        days: 3

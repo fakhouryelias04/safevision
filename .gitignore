@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Training artifacts (too large for git — regenerate locally/on the GPU server)
+training/datasets/
+training/runs/
+*.onnx
+*.pt
+*.trt
+*.engine
+
+# OS cruft
+.DS_Store
+
+# Frigate runtime data (if ever run from inside this repo)
+deployment/config/model_cache/
+deployment/storage/

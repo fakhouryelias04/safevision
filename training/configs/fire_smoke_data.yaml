@@ -1,0 +1,16 @@
+# Fire & Smoke detection dataset config
+# Source: https://universe.roboflow.com/fire-and-smoke-detection-yolo/fire-and-smoke-detection-o4uhv
+# License: CC BY 4.0 — cite this source in your report/repo.
+#
+# Expected folder layout after downloading (see README.md for the download step):
+#   datasets/fire_smoke/train/images, train/labels
+#   datasets/fire_smoke/valid/images, valid/labels
+#   datasets/fire_smoke/test/images,  test/labels
+
+path: ../datasets/fire_smoke
+train: train/images
+val: valid/images
+test: test/images
+
+nc: 2
+names: ['Fire', 'Smoke']
