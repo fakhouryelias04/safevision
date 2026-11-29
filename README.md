@@ -1,5 +1,10 @@
 # SafeVision
 
+> **Picking this project up in Claude Code (or anywhere new)?** Read
+> [`HANDOFF.md`](HANDOFF.md) first — it has the full current status and the
+> exact next steps, written specifically so a fresh session doesn't need to
+> re-derive any of this from chat history.
+
 SafeVision is an AI-powered camera monitoring system that detects fire,
 smoke (including cigarette smoke), and missing personal protective equipment
 (PPE) in real time. Camera feeds are streamed via RTSP, processed with
