@@ -11,6 +11,14 @@ smoke (including cigarette smoke), and missing personal protective equipment
 FFmpeg, managed through Frigate, and analyzed by YOLO models fine-tuned on
 fire/smoke/PPE datasets.
 
+## App and website
+
+These are the product prototype (login console + marketing site). They are
+**not** the live GPU detector (that runs on Tailscale).
+
+- **Website:** [https://safevision.it.com/](https://safevision.it.com/)
+- **App:** [https://app.safevision.it.com/](https://app.safevision.it.com/)
+
 The project aims to replace slow, error-prone traditional sensors and manual
 PPE checks with one reliable platform: detect all three hazards accurately,
 reduce false alarms by telling real fires apart from cooking flames/steam,
