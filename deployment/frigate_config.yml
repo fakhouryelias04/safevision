@@ -1,35 +1,102 @@
 mqtt:
   enabled: false
 
+go2rtc:
+  streams:
+    tapo_cam:
+      - rtsp://Safevision:{FRIGATE_RTSP_PASSWORD}@10.42.0.190:554/stream1
+
 detectors:
   onnx:
     type: onnx
 
 model:
-  # Swap this out for the trained fire/smoke/PPE model (training/ directory) once ready.
-  # Currently points at a generic COCO model used to validate the GPU pipeline.
-  path: /config/model_cache/yolov9t.onnx
+  # Hazard specialist (Fire, Smoke, Person, Cigarette, E-Cigarette).
+  # PPE is a second specialist — see dual_detect.py. Swap this file in after
+  # deadline_pipeline.sh writes hazards5.onnx. Until then yolov9t.onnx is the
+  # pipeline placeholder.
+  path: /config/model_cache/hazards5.onnx
   model_type: yolo-generic
   input_tensor: nchw
   input_pixel_format: bgr
   input_dtype: float
-  width: 320
-  height: 320
-  labelmap_path: /labelmap/coco-80.txt
+  width: 640
+  height: 640
+  labelmap_path: /config/labelmap_hazards5.txt
+
+objects:
+  track:
+    - Fire
+    - Smoke
+    - Person
+    - Cigarette
+    - E-Cigarette
+  filters:
+    Fire:
+      min_score: 0.25
+      threshold: 0.4
+    Smoke:
+      min_score: 0.25
+      threshold: 0.4
+    Person:
+      min_score: 0.25
+      threshold: 0.4
+    Cigarette:
+      min_score: 0.10
+      threshold: 0.20
+    E-Cigarette:
+      min_score: 0.10
+      threshold: 0.20
 
 cameras:
   tapo_cam:
     ffmpeg:
       inputs:
-        - path: rtsp://Safevision:safevision123@10.42.0.191:554/stream1
+        - path: rtsp://127.0.0.1:8554/tapo_cam
+          input_args: preset-rtsp-restream
           roles:
             - detect
-            - record
     detect:
-      width: 1920
-      height: 1080
+      enabled: true
+      width: 1280
+      height: 720
+      fps: 5
+    motion:
+      enabled: true
+      threshold: 20
+      contour_area: 10
+      improve_contrast: true
+    record:
+      enabled: false
+      continuous:
+        days: 0
+      motion:
+        days: 0
+    snapshots:
+      enabled: false
+    review:
+      alerts:
+        labels:
+          - Fire
+          - Smoke
+          - Cigarette
+          - E-Cigarette
+
+  # Same boxes as the SafeVision demo (both YOLO models drawn on the Tapo).
+  demo_boxes:
+    ffmpeg:
+      inputs:
+        - path: http://172.19.0.1:5001/stream
+          input_args: preset-http-mjpeg-generic
+          roles:
+            - detect
+    detect:
+      enabled: false
+      width: 960
+      height: 540
       fps: 5
     record:
-      enabled: true
-      retain:
-        days: 3
+      enabled: false
+    snapshots:
+      enabled: false
+version: 0.18-0

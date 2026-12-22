@@ -9,6 +9,7 @@ services:
       - /etc/localtime:/etc/localtime:ro
       - ./config:/config
       - ./storage:/media/frigate
+      - ./frigate_classes.html:/opt/frigate/web/sv-classes.html:ro
       - type: tmpfs
         target: /tmp/cache
         tmpfs:
@@ -18,7 +19,8 @@ services:
       - "8554:8554"
       - "8555:8555/tcp"
       - "8555:8555/udp"
+    env_file:
+      - credentials.env
     environment:
       - NVIDIA_VISIBLE_DEVICES=all
       - NVIDIA_DRIVER_CAPABILITIES=all
-      - FRIGATE_RTSP_PASSWORD=safevision123

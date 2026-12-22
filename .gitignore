@@ -14,6 +14,7 @@ training/runs/
 
 # OS cruft
 .DS_Store
+.cursor/
 
 # Frigate runtime data (if ever run from inside this repo)
 deployment/config/model_cache/

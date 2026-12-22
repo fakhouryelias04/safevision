@@ -1,0 +1,18 @@
+[Unit]
+Description=SafeVision Pi camera push to GPU over Tailscale
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=capstone2est
+WorkingDirectory=/home/capstone2est/safevision
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=-/home/capstone2est/safevision/deployment/credentials.env
+Environment=SAFEVISION_GPU_URL=http://100.112.208.48:5001
+ExecStart=/home/capstone2est/safevision/venv/bin/python -u /home/capstone2est/safevision/deployment/pi_push.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

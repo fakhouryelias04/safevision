@@ -1,0 +1,5 @@
+0 Fire
+1 Smoke
+2 Person
+3 Cigarette
+4 E-Cigarette

@@ -34,24 +34,35 @@ def main():
                          help="Base pretrained checkpoint to fine-tune from")
     parser.add_argument("--epochs", type=int, default=200)
     parser.add_argument("--imgsz", type=int, default=640)
-    parser.add_argument("--batch", type=int, default=16)
+    parser.add_argument(
+        "--batch",
+        type=float,
+        default=16,
+        help="Batch size. Integer, -1 for AutoBatch, or 0.90 to use 90%% of GPU VRAM.",
+    )
+    parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--name", type=str, default="ppe_v1",
                          help="Run name — results saved to runs/detect/<name>/")
     parser.add_argument("--patience", type=int, default=25,
                          help="Early stopping patience (epochs with no improvement)")
     args = parser.parse_args()
 
+    batch = int(args.batch) if args.batch >= 1 or args.batch == -1 else args.batch
+
     print(f"Loading base model: {args.model}")
     model = YOLO(args.model)
 
-    print(f"Training on: {args.data}")
+    print(f"Training on: {args.data}  batch={batch}")
     model.train(
         data=args.data,
         epochs=args.epochs,
         imgsz=args.imgsz,
-        batch=args.batch,
+        batch=batch,
+        workers=args.workers,
         name=args.name,
         patience=args.patience,
+        plots=False,
+        save_period=10,
         hsv_h=0.015,
         hsv_s=0.7,
         hsv_v=0.4,
@@ -60,6 +71,9 @@ def main():
         scale=0.5,
         fliplr=0.5,
         mosaic=1.0,
+        mixup=0.15,
+        close_mosaic=20,
+        cls=1.0,
     )
 
     print("\nTraining complete.")

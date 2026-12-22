@@ -1,0 +1,12 @@
+0 Fire
+1 Smoke
+2 Hardhat
+3 Mask
+4 NO-Hardhat
+5 NO-Mask
+6 NO-Safety Vest
+7 Person
+8 Safety Cone
+9 Safety Vest
+10 Cigarette
+11 E-Cigarette

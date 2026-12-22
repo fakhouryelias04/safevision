@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Safe Vision</title>
+<style>
+  :root {
+    --bg:#070b16; --side:#0b1220; --card:#101827; --line:#1c2940;
+    --txt:#e8eefc; --mut:#8b9bb4; --acc:#5b8cff; --ok:#34d399;
+    --crit:#f43f5e; --med:#f59e0b; --cyan:#22d3ee;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    color: var(--txt);
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+    background: radial-gradient(1000px 500px at 80% -10%, #13204a 0%, var(--bg) 55%);
+  }
+  a { color: var(--acc); text-decoration: none; }
+  .app { display: grid; grid-template-rows: 56px 1fr; min-height: 100%; }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px; border-bottom: 1px solid var(--line); background: rgba(7,11,22,.9);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .02em; }
+  .logo {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(135deg, #3b82f6, #22d3ee);
+    display: grid; place-items: center; color: #fff; font-size: 14px;
+  }
+  .shell { display: grid; grid-template-columns: 220px 1fr; min-height: 0; }
+  .nav {
+    background: var(--side); border-right: 1px solid var(--line);
+    padding: 18px 12px; overflow: auto;
+  }
+  .nav h5 {
+    margin: 16px 10px 8px; font-size: 11px; letter-spacing: .12em;
+    color: var(--mut); font-weight: 700;
+  }
+  .nav h5:first-child { margin-top: 0; }
+  .nav button {
+    width: 100%; display: flex; align-items: center; gap: 10px;
+    background: transparent; border: 0; color: var(--mut); cursor: pointer;
+    padding: 9px 12px; border-radius: 10px; font: inherit; text-align: left;
+  }
+  .nav button:hover { background: #152038; color: var(--txt); }
+  .nav button.on { background: #1a2d5c; color: #fff; }
+  .badge {
+    margin-left: auto; background: var(--crit); color: #fff;
+    border-radius: 999px; font-size: 10px; padding: 1px 6px; min-width: 16px; text-align: center;
+  }
+  main { padding: 18px 22px 28px; overflow: auto; }
+  .banner {
+    background: #132337; border: 1px solid #2a4a6a; color: #c9e6ff;
+    border-radius: 12px; padding: 10px 14px; font-size: 13px; margin-bottom: 16px;
+  }
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: 26px; }
+  .sub { color: var(--mut); margin: 4px 0 16px; font-size: 13px; }
+  .chips { display: flex; gap: 8px; align-items: center; }
+  .chip {
+    background: #152038; border: 1px solid var(--line); border-radius: 999px;
+    padding: 6px 12px; font-size: 12px; color: var(--mut);
+  }
+  .chip.live { color: #fbbf24; }
+  .user { display: flex; align-items: center; gap: 8px; }
+  .ava { width: 32px; height: 32px; border-radius: 50%; background: #1e3a8a; display: grid; place-items: center; font-weight: 700; }
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px;
+  }
+  .k { color: var(--mut); font-size: 12px; display: flex; align-items: center; gap: 6px; }
+  .v { font-size: 28px; font-weight: 700; margin-top: 8px; }
+  .d { color: var(--mut); font-size: 12px; margin-top: 4px; }
+  .grid2 { display: grid; grid-template-columns: 1.35fr .75fr; gap: 14px; }
+  .feeds { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tile { position: relative; background: #060910; border-radius: 12px; overflow: hidden; min-height: 170px; border: 1px solid var(--line); }
+  .tile img, .tile video { width: 100%; height: 180px; object-fit: cover; display: block; background: #000; }
+  .tile .lab { position: absolute; left: 8px; bottom: 8px; font-size: 12px; }
+  .tile .lab b { display: block; }
+  .tile .lab span { color: var(--mut); font-size: 11px; }
+  .livep {
+    position: absolute; top: 8px; left: 8px;
+    background: rgba(0,0,0,.55); border-radius: 999px; padding: 3px 8px;
+    font-size: 11px; display: flex; align-items: center; gap: 6px;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+  .dot.off { background: #64748b; }
+  .headrow { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .muted { color: var(--mut); font-size: 12px; }
+  .alert {
+    display: grid; grid-template-columns: 1fr auto; gap: 6px;
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px;
+    background: #0e1628;
+  }
+  .sev { font-size: 11px; border-radius: 999px; padding: 2px 8px; font-weight: 700; }
+  .sev.crit { background: #3f1220; color: #fda4af; }
+  .sev.med { background: #3a2a0c; color: #fcd34d; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  button.act, label.act {
+    cursor: pointer; border: 1px solid var(--line); background: #152038; color: var(--txt);
+    border-radius: 10px; padding: 8px 12px; font: inherit;
+  }
+  button.act.primary { background: var(--acc); border-color: transparent; color: #fff; }
+  input[type=file] { display: none; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 4px; border-bottom: 1px solid var(--line); }
+  td.pct { color: var(--ok); font-weight: 700; }
+  .sw {
+    width: 40px; height: 22px; border-radius: 999px; border: 0; cursor: pointer;
+    background: #3f3f46; position: relative;
+  }
+  .sw.on { background: var(--acc); }
+  .sw::after {
+    content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px;
+    background: #fff; border-radius: 50%;
+  }
+  .sw.on::after { left: 21px; }
+  .srow { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .page { display: none; }
+  .page.on { display: block; }
+  .arch { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .arch .box { background: #152038; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; min-width: 140px; }
+  .arch .arr { color: var(--mut); }
+  @media (max-width: 1100px) {
+    .metrics, .feeds, .grid2, .shell { grid-template-columns: 1fr; }
+    .nav { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><div class="logo">◉</div> Safe Vision</div>
+    <a href="http://100.112.208.48:5000/">Frigate</a>
+  </header>
+  <div class="shell">
+    <nav class="nav">
+      <h5>MONITORING</h5>
+      <button class="on" data-page="dash">Dashboard</button>
+      <button data-page="live">Live Cameras</button>
+      <button data-page="alerts">Alerts <span class="badge" id="navBadge" style="display:none">0</span></button>
+      <h5>ANALYSIS</h5>
+      <button data-page="reports">Reports</button>
+      <button data-page="arch">Architecture</button>
+      <h5>CONFIG</h5>
+      <button data-page="settings">Settings</button>
+      <button data-page="setup">Camera Setup</button>
+    </nav>
+    <main>
+      <div class="banner">Live console on the GPU. Tapo C100 on the Pi hotspot, both YOLO11m specialists (hazards + PPE). Frigate is on port 5000.</div>
+
+      <section class="page on" id="dash">
+        <div class="top">
+          <div>
+            <h1>Dashboard</h1>
+            <p class="sub">Real-time overview · live Tapo</p>
+          </div>
+          <div class="chips">
+            <div class="chip live" id="liveChip">● LIVE</div>
+            <div class="user"><div class="ava">SV</div><div><b>SafeVision</b><div class="muted">Capstone console</div></div></div>
+          </div>
+        </div>
+        <div class="metrics">
+          <div class="card"><div class="k">System status</div><div class="v" id="mStatus">…</div><div class="d" id="mStatusD">Connecting</div></div>
+          <div class="card"><div class="k">Active alerts</div><div class="v" id="mAlerts">0</div><div class="d" id="mAlertsD">No alerts</div></div>
+          <div class="card"><div class="k">PPE compliance</div><div class="v" id="mPpe">—</div><div class="d">From current frame</div></div>
+          <div class="card"><div class="k">Cameras online</div><div class="v" id="mCams">0/1</div><div class="d">Tapo C100</div></div>
+        </div>
+        <div class="grid2">
+          <div class="card">
+            <div class="headrow"><b>Live Camera Feeds</b><span class="muted">RTSP · GPU · Frigate</span></div>
+            <div class="feeds">
+              <div class="tile">
+                <div class="livep"><span class="dot" id="dot1"></span> LIVE</div>
+                <img id="dashLive" alt="SafeVision overlay"/>
+                <div class="lab"><b>Tapo C100 — overlay</b><span>Hazards + PPE models</span></div>
+              </div>
+              <div class="tile">
+                <div class="livep"><span class="dot"></span> LIVE</div>
+                <img id="dashFrigate" alt="Frigate tapo_cam"/>
+                <div class="lab"><b>tapo_cam — Frigate</b><span>Hazard detector</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="headrow"><b>Recent Alerts</b><button class="act" data-page="alerts" style="padding:4px 10px;font-size:12px">View all</button></div>
+            <div id="recent"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="live">
+        <h1>Live Cameras</h1>
+        <p class="sub">Annotated Tapo feed from both specialists on the GPU.</p>
+        <div class="card">
+          <img id="liveBig" alt="live" style="width:100%;max-height:70vh;object-fit:contain;background:#000;border-radius:12px"/>
+          <p class="muted" id="liveMsg" style="margin-top:10px"></p>
+        </div>
+      </section>
+
+      <section class="page" id="alerts">
+        <h1>Alerts</h1>
+        <p class="sub">Hazard and missing-PPE events from the live models.</p>
+        <div class="card" id="alertList"></div>
+      </section>
+
+      <section class="page" id="reports">
+        <h1>Reports</h1>
+        <p class="sub">Validation accuracy for the two YOLO11m specialists.</p>
+        <div class="grid2">
+          <div class="card"><b>PPE specialist — 86%</b><table>__PPE__</table></div>
+          <div class="card"><b>Fire / smoke / cigarette — 77%</b><table>__HAZ__</table></div>
+        </div>
+      </section>
+
+      <section class="page" id="arch">
+        <h1>Architecture</h1>
+        <p class="sub">Camera stays on the Pi hotspot. Laptops reach the GPU over Tailscale.</p>
+        <div class="card arch">
+          <div class="box"><b>Tapo C100</b><div class="muted">RTSP on capstone2hot</div></div>
+          <div class="arr">→</div>
+          <div class="box"><b>Raspberry Pi 400</b><div class="muted">Hotspot + Tailscale subnet</div></div>
+          <div class="arr">→</div>
+          <div class="box"><b>GPU VM</b><div class="muted">YOLO11m ×2 + Frigate</div></div>
+        </div>
+      </section>
+
+      <section class="page" id="settings">
+        <h1>Settings</h1>
+        <p class="sub">Same class toggles as Frigate. Off classes are hidden on the overlay and in alerts.</p>
+        <div class="card">
+          <b>Hazards</b>
+          <div id="cls-haz"></div>
+          <b style="display:block;margin-top:16px">PPE</b>
+          <div id="cls-ppe"></div>
+          <div class="row">
+            <button class="act" id="allon">Enable all</button>
+            <button class="act" id="alloff">Disable all</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="setup">
+        <h1>Camera Setup</h1>
+        <p class="sub">Live Tapo is the default. You can also run a laptop camera or upload a still.</p>
+        <div class="card">
+          <div class="row">
+            <button class="act primary" id="tapo">Live Tapo</button>
+            <button class="act" id="cam">Laptop / phone camera</button>
+            <button class="act" id="stop">Stop laptop cam</button>
+            <label class="act">Upload photo<input id="file" type="file" accept="image/*"/></label>
+          </div>
+          <video id="v" autoplay playsinline muted style="display:none;width:100%;border-radius:12px;background:#000"></video>
+          <img id="out" alt="" style="display:none;width:100%;border-radius:12px;background:#000"/>
+          <p class="muted" id="setupMsg"></p>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<script>
+const HAZ = __HAZ_CLS__;
+const PPE = __PPE_CLS__;
+const FRIGATE = "http://100.112.208.48:5000";
+let enabled = {};
+let stream, timer, poll;
+const v = document.getElementById("v");
+const out = document.getElementById("out");
+const recent = [];
+
+function showPage(id) {
+  document.querySelectorAll(".page").forEach(p => p.classList.toggle("on", p.id === id));
+  document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("on", b.dataset.page === id));
+}
+document.querySelectorAll("[data-page]").forEach(b => b.onclick = () => showPage(b.dataset.page));
+
+function paintToggles() {
+  const mk = (names, el) => {
+    el.innerHTML = names.map(n => {
+      const on = enabled[n] !== false;
+      return `<div class="srow"><div>${n}</div><button class="sw ${on?"on":""}" data-cls="${n}"></button></div>`;
+    }).join("");
+    el.querySelectorAll("button").forEach(b => b.onclick = () => setClass(b.dataset.cls, !(enabled[b.dataset.cls] !== false)));
+  };
+  mk(HAZ, document.getElementById("cls-haz"));
+  mk(PPE, document.getElementById("cls-ppe"));
+}
+async function loadClasses() {
+  const d = await (await fetch("/classes")).json();
+  enabled = d.enabled || {};
+  paintToggles();
+}
+async function setClass(name, on) {
+  const d = await (await fetch("/classes", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({name, on}) })).json();
+  enabled = d.enabled || enabled;
+  paintToggles();
+}
+async function setAll(on) {
+  const d = await (await fetch("/classes", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({all: on}) })).json();
+  enabled = d.enabled || enabled;
+  paintToggles();
+}
+document.getElementById("allon").onclick = () => setAll(true);
+document.getElementById("alloff").onclick = () => setAll(false);
+
+function sev(name) {
+  if (name === "Fire") return ["crit", "Critical"];
+  return ["med", "Medium"];
+}
+function pretty(name) {
+  return ({
+    "NO-Hardhat": "Missing helmet",
+    "NO-Mask": "No mask",
+    "NO-Safety Vest": "No safety vest",
+    Fire: "Fire detected",
+    Smoke: "Smoke detected",
+    Cigarette: "Cigarette detected",
+    "E-Cigarette": "E-cigarette detected",
+  })[name] || name;
+}
+function pushAlerts(hits) {
+  const now = new Date();
+  for (const h of hits || []) {
+    if (!h.alert) continue;
+    const key = h.name;
+    const last = recent.find(x => x.name === key && (now - x.t) < 8000);
+    if (last) { last.conf = h.conf; last.t = now; continue; }
+    recent.unshift({ name: key, conf: h.conf, t: now });
+  }
+  if (recent.length > 30) recent.length = 30;
+  renderAlerts();
+}
+function renderAlerts() {
+  const html = recent.length ? recent.map(a => {
+    const [cls, label] = sev(a.name);
+    const hh = String(a.t.getHours()).padStart(2,"0");
+    const mm = String(a.t.getMinutes()).padStart(2,"0");
+    const ss = String(a.t.getSeconds()).padStart(2,"0");
+    return `<div class="alert"><div><b>${pretty(a.name)}</b><div class="muted">Tapo C100 · ${hh}:${mm}:${ss}</div></div><div><span class="sev ${cls}">${label}</span><div class="muted" style="text-align:right">${Math.round(a.conf*100)}%</div></div></div>`;
+  }).join("") : `<p class="muted">No alerts yet. Watch the Tapo.</p>`;
+  document.getElementById("recent").innerHTML = recent.slice(0, 5).length
+    ? recent.slice(0,5).map(a => {
+        const [cls, label] = sev(a.name);
+        const hh = String(a.t.getHours()).padStart(2,"0");
+        const mm = String(a.t.getMinutes()).padStart(2,"0");
+        return `<div class="alert"><div><b>${pretty(a.name)}</b><div class="muted">Tapo · ${hh}:${mm}</div></div><span class="sev ${cls}">${label}</span></div>`;
+      }).join("")
+    : `<p class="muted">No alerts yet.</p>`;
+  document.getElementById("alertList").innerHTML = html;
+}
+
+function tickLive() {
+  const t = Date.now();
+  document.getElementById("dashLive").src = "/live.jpg?t=" + t;
+  document.getElementById("liveBig").src = "/live.jpg?t=" + t;
+  document.getElementById("dashFrigate").src = FRIGATE + "/api/tapo_cam/latest.jpg?bbox=1&t=" + t;
+}
+
+async function pollStatus() {
+  try {
+    const d = await (await fetch("/status")).json();
+    const hits = d.hits || [];
+    const bad = hits.filter(h => h.alert);
+    const ok = !!d.ok;
+    document.getElementById("mStatus").textContent = ok ? "Operational" : "Degraded";
+    document.getElementById("mStatusD").textContent = d.msg || "";
+    document.getElementById("liveMsg").textContent = d.msg || "";
+    document.getElementById("mAlerts").textContent = String(bad.length);
+    document.getElementById("mAlertsD").textContent = bad.length ? bad.map(h => h.name).join(" · ") : "No alerts";
+    document.getElementById("mCams").textContent = ok ? "1/1" : "0/1";
+    document.getElementById("dot1").classList.toggle("off", !ok);
+    document.getElementById("liveChip").textContent = ok ? "● LIVE" : "● OFFLINE";
+    const neg = hits.filter(h => String(h.name).startsWith("NO-")).length;
+    const ppeHit = hits.some(h => ["Hardhat","Mask","Safety Vest","NO-Hardhat","NO-Mask","NO-Safety Vest"].includes(h.name));
+    document.getElementById("mPpe").textContent = ppeHit ? Math.max(0, 100 - neg * 25) + "%" : "—";
+    const n = bad.length;
+    const b = document.getElementById("navBadge");
+    b.textContent = String(n);
+    b.style.display = n ? "inline" : "none";
+    pushAlerts(bad);
+  } catch (e) {}
+}
+
+async function sendBlob(blob) {
+  const res = await fetch("/detect", { method:"POST", body: blob });
+  const data = await res.json();
+  out.style.display = "block";
+  out.src = "data:image/jpeg;base64," + data.image;
+  showPage("setup");
+  pushAlerts((data.hits||[]).filter(h => h.alert));
+}
+async function camTick() {
+  const c = document.createElement("canvas");
+  c.width = v.videoWidth || 640; c.height = v.videoHeight || 480;
+  c.getContext("2d").drawImage(v, 0, 0);
+  c.toBlob(async (b) => { if (b) await sendBlob(b); }, "image/jpeg", 0.7);
+}
+document.getElementById("tapo").onclick = () => {
+  clearInterval(timer);
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  v.style.display = "none";
+  out.style.display = "none";
+  document.getElementById("setupMsg").textContent = "Using live Tapo on the dashboard.";
+  showPage("dash");
+};
+document.getElementById("cam").onclick = async () => {
+  stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+  v.srcObject = stream; v.style.display = "block";
+  document.getElementById("setupMsg").textContent = "Laptop camera → GPU";
+  timer = setInterval(camTick, 700);
+};
+document.getElementById("stop").onclick = () => {
+  clearInterval(timer);
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  v.style.display = "none";
+  document.getElementById("setupMsg").textContent = "Laptop camera stopped.";
+};
+document.getElementById("file").onchange = (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  sendBlob(f);
+};
+
+loadClasses();
+tickLive();
+pollStatus();
+setInterval(tickLive, 800);
+setInterval(pollStatus, 900);
+</script>
+</body>
+</html>

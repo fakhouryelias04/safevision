@@ -1,0 +1,10 @@
+# Fire + smoke + cigarette specialist (no PPE).
+# Built by merge_hazards.py from fire_smoke + cigarette sources.
+
+path: /root/safevision/training/datasets/hazards
+train: train/images
+val: valid/images
+test: test/images
+
+nc: 5
+names: ['Fire', 'Smoke', 'Person', 'Cigarette', 'E-Cigarette']

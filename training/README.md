@@ -72,7 +72,7 @@ A GPU (even a modest one) will make training dramatically faster. If your machin
 ### Fire & Smoke (Hugging Face — no Roboflow key needed)
 ```bash
 pip install huggingface_hub
-huggingface-cli download jojomoi-meme/fog_fire_detection --repo-type dataset \
+hf download jojomoi-meme/fog_fire_detection --repo-type dataset \
     --local-dir ../datasets/fire_smoke
 ```
 Confirm afterward that you end up with `train/`, `valid/` (rename from `val/` if

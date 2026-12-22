@@ -88,6 +88,9 @@ NAME_ALIASES = {
     "ECigarette": "E-Cigarette",
     "vape": "E-Cigarette",
     "Vape": "E-Cigarette",
+    # Older cigarette_detection v1 exports used lowercase class names.
+    "cigarette": "Cigarette",
+    "person": "Person",
 }
 
 

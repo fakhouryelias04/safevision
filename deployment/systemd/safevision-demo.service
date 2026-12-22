@@ -1,0 +1,18 @@
+[Unit]
+Description=SafeVision GPU live demo (Pi ingest → YOLO)
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/root/safevision
+Environment=SAFEVISION_INGEST_ONLY=1
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=-/root/safevision/deployment/credentials.env
+ExecStart=/root/safevision/training/venv/bin/python -u /root/safevision/deployment/demo_app.py
+Restart=always
+RestartSec=3
+TimeoutStopSec=10
+
+[Install]
+WantedBy=multi-user.target

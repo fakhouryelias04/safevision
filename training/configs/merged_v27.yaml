@@ -1,0 +1,15 @@
+# Merged dataset after replacing PPE v1 (307 images, 17 classes, almost no Mask)
+# with Construction Site Safety v27 (2801 images, 10 PPE classes including
+# Mask and Safety Cone). machinery/vehicle are dropped at merge time.
+#
+# path is the merge_datasets.py output folder on the GPU server.
+
+path: /root/safevision/training/datasets/merged_v27
+train: train/images
+val: valid/images
+test: test/images
+
+nc: 12
+names: ['Fire', 'Smoke', 'Hardhat', 'Mask', 'NO-Hardhat', 'NO-Mask',
+        'NO-Safety Vest', 'Person', 'Safety Cone', 'Safety Vest',
+        'Cigarette', 'E-Cigarette']
