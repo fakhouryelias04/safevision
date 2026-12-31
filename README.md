@@ -93,7 +93,7 @@ deployment/    Live Pi → GPU demo, Frigate, systemd, Pi hotspot scripts
 3. Pi: `safevision-push`.
 4. Viewer PC: Tailscale connected, open `http://<gpu-tailscale-ip>:5001/` (**http**, not https). Hard-refresh if the page looks old.
 
-Secrets for devices (camera RTSP, ingest token) live in `deployment/credentials.env` (private repo). Use `credentials.example.env` as the template.
+Copy `deployment/credentials.example.env` to `credentials.env` on the Pi and GPU. Do **not** put real passwords in Git.
 
 ## Status
 

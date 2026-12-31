@@ -12,6 +12,9 @@ training/runs/
 *.trt
 *.engine
 
+# Secrets — never commit a filled credentials.env (use credentials.example.env)
+deployment/credentials.env
+
 # OS cruft
 .DS_Store
 .cursor/
