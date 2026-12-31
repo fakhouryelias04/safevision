@@ -172,18 +172,14 @@
         <div class="grid2">
           <div class="card">
             <div class="headrow"><b>Live Camera Feeds</b><span class="muted">RTSP · GPU · Frigate</span></div>
-            <div class="feeds">
+            <div class="feeds" style="grid-template-columns:1fr">
               <div class="tile">
                 <div class="livep"><span class="dot" id="dot1"></span> LIVE</div>
                 <img id="dashLive" alt="SafeVision overlay"/>
                 <div class="lab"><b>Tapo C100 — overlay</b><span>Hazards + PPE models</span></div>
               </div>
-              <div class="tile">
-                <div class="livep"><span class="dot"></span> LIVE</div>
-                <img id="dashFrigate" alt="Frigate tapo_cam"/>
-                <div class="lab"><b>tapo_cam — Frigate</b><span>Hazard detector</span></div>
-              </div>
             </div>
+            <img id="dashFrigate" alt="" style="display:none"/>
           </div>
           <div class="card">
             <div class="headrow"><b>Recent Alerts</b><button class="act" data-page="alerts" style="padding:4px 10px;font-size:12px">View all</button></div>
@@ -274,6 +270,18 @@ const recent = [];
 function showPage(id) {
   document.querySelectorAll(".page").forEach(p => p.classList.toggle("on", p.id === id));
   document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("on", b.dataset.page === id));
+  bindStream();
+}
+
+function bindStream() {
+  const dash = document.getElementById("dashLive");
+  const big = document.getElementById("liveBig");
+  const onLive = document.getElementById("live").classList.contains("on");
+  dash.removeAttribute("src");
+  big.removeAttribute("src");
+  const url = "/stream?" + Date.now();
+  if (onLive) big.src = url;
+  else dash.src = url;
 }
 document.querySelectorAll("[data-page]").forEach(b => b.onclick = () => showPage(b.dataset.page));
 
@@ -323,15 +331,19 @@ function pretty(name) {
 }
 function pushAlerts(hits) {
   const now = new Date();
+  let changed = false;
   for (const h of hits || []) {
     if (!h.alert) continue;
-    const key = h.name;
-    const last = recent.find(x => x.name === key && (now - x.t) < 8000);
-    if (last) { last.conf = h.conf; last.t = now; continue; }
-    recent.unshift({ name: key, conf: h.conf, t: now });
+    const last = recent.find(x => x.name === h.name && (now - x.t) < 8000);
+    if (last) {
+      if (last.conf !== h.conf) { last.conf = h.conf; changed = true; }
+      continue;
+    }
+    recent.unshift({ name: h.name, conf: h.conf, t: now });
+    changed = true;
   }
   if (recent.length > 30) recent.length = 30;
-  renderAlerts();
+  if (changed) renderAlerts();
 }
 function renderAlerts() {
   const html = recent.length ? recent.map(a => {
@@ -352,12 +364,7 @@ function renderAlerts() {
   document.getElementById("alertList").innerHTML = html;
 }
 
-function tickLive() {
-  const t = Date.now();
-  document.getElementById("dashLive").src = "/live.jpg?t=" + t;
-  document.getElementById("liveBig").src = "/live.jpg?t=" + t;
-  document.getElementById("dashFrigate").src = FRIGATE + "/api/tapo_cam/latest.jpg?bbox=1&t=" + t;
-}
+function tickLive() {}
 
 async function pollStatus() {
   try {
@@ -424,10 +431,9 @@ document.getElementById("file").onchange = (e) => {
 };
 
 loadClasses();
-tickLive();
+bindStream();
 pollStatus();
-setInterval(tickLive, 800);
-setInterval(pollStatus, 900);
+setInterval(pollStatus, 800);
 </script>
 </body>
 </html>

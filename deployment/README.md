@@ -1,9 +1,27 @@
 # SafeVision Deployment — Camera → GPU Pipeline
 
-This documents the full working pipeline that gets a live camera feed onto a
-GPU-accelerated Frigate instance for AI detection.
+**Jury live path (current):** Tapo RTSP → Pi `pi_push.py` → GPU
+`demo_app.py` (`POST /ingest`) → dashboard **:5001**. Two YOLO11m weights:
+`hazards_dfire-2` and `ppe_v27_m`. See the root [`README.md`](../README.md).
+
+This file also documents the earlier Frigate NVR path on **:5000** (GPU
+pipeline validation).
 
 ## Architecture
+
+### Live demo (ingest)
+
+```
+Tapo C100 (RTSP)
+        │  Pi hotspot (wlan0)
+        ▼
+Raspberry Pi 400 — pi_push.py JPEGs
+        │  Tailscale
+        ▼
+GPU demo_app.py :5001  (YOLO11m hazards + PPE)
+```
+
+### Earlier Frigate path
 
 ```
 Tapo C100 camera (RTSP)
@@ -88,10 +106,10 @@ the hood. Key config gotchas:
   (tensor(uint8)), expected: (tensor(float))` during the detector's warmup
   pass.
 
-`frigate_config.yml` currently points at a generic COCO model
-(`yolov9t.onnx`, exported via Ultralytics) used to validate the GPU pipeline
-end-to-end. Once a fire/smoke/PPE model is trained (see `../training/`), swap
-`model.path` and `model_type`/`labelmap_path` to point at the new export.
+`frigate_config.yml` was first validated with a generic COCO model
+(`yolov9t.onnx`). The **jury dashboard does not use that file**; it loads the
+trained YOLO11m `.pt` weights in `demo_app.py`. Frigate can still run on
+`:5000` for NVR-style viewing.
 
 ## Still open
 

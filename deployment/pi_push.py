@@ -15,8 +15,8 @@ load_credentials()
 
 GPU_URL = os.environ.get("SAFEVISION_GPU_URL", "http://100.112.208.48:5001").rstrip("/")
 TOKEN = os.environ.get("SAFEVISION_INGEST_TOKEN", "safevision-ingest")
-JPEG_Q = 55
-DISPLAY_W = 960
+JPEG_Q = 40
+DISPLAY_W = 640
 _RTSP_USER = os.environ.get("SAFEVISION_RTSP_USER", "Safevision")
 _RTSP_PASS = os.environ.get("SAFEVISION_RTSP_PASS", "")
 
@@ -70,7 +70,7 @@ def _post(jpg: bytes) -> str:
             "X-Pinggy-No-Screen": "true",
         },
     )
-    with urllib.request.urlopen(req, timeout=12) as resp:
+    with urllib.request.urlopen(req, timeout=4) as resp:
         return resp.read().decode("utf-8", "replace")[:200]
 
 

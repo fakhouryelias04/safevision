@@ -1,8 +1,13 @@
 # SafeVision — Handoff for Claude Code
 
+**Jury / current system (Dec 2026):** read [`README.md`](README.md) first.
+Live path is **Pi JPEG ingest → two YOLO11m specialists on the GPU**
+(`hazards_dfire-2` + `ppe_v27_m`), dashboard port **5001**. Frigate on **5000**
+is the older NVR path. README COCO/placeholder text is obsolete.
+
 This file exists so a fresh Claude Code session (no memory of prior chat
-sessions) can pick up this project with zero re-explaining. Read this file
-first, then `README.md`, `training/README.md`, and `deployment/README.md`.
+sessions) can pick up this project with zero re-explaining. Read
+`README.md`, `training/README.md`, and `deployment/README.md` next.
 
 ## Repo
 

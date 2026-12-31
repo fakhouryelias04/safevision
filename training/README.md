@@ -1,13 +1,12 @@
 # Safe Vision — Model Training Project
 
-This project now supports **two approaches** — pick one section below depending on
-which direction you're currently building:
+This project supports **two approaches**. The **live GPU demo uses Approach A**
+(two YOLO11m specialists). Approach B (one 12-class merged model) was trained
+and compared; mixed fire + PPE domains hurt accuracy, so it is not the jury path.
 
-- **Merged approach (current focus)** — one YOLO11 model, 12 classes, fire/smoke +
-  PPE + cigarette/smoking combined. See "Approach B: Merged model" below.
-- **Separate models approach** — independent models (fire/smoke, PPE). Kept in
-  this project too, in case you want to compare results side by side. See
-  "Approach A: Separate models" below.
+- **Separate models (live)** — hazards 5-class (`hazards_dfire-2`) + PPE 8-class
+  (`ppe_v27_m`). See "Approach A" below.
+- **Merged approach** — one YOLO11 model, 12 classes. See "Approach B" below.
 
 **Three source datasets, chosen 2026-11-28 after an explicit dataset review:**
 1. `configs/fire_smoke_data.yaml` — HF `jojomoi-meme/fog_fire_detection`, ~40,900
